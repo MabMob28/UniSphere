@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniSphere — Smart Campus Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 glass-card border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-500/30">
+          U
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent">
+            UniSphere
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1">Smart Campus Ecosystem</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+        <button onclick="switchTab('market')" id="tab-market" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          🛍️ UniMarket & หารค่ารถ
+        </button>
+        <button onclick="switchTab('study')" id="tab-study" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-indigo-600">
+          🎓 StudyBuddy & แลกทักษะ
+        </button>
+        <button onclick="switchTab('radar')" id="tab-radar" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-indigo-600">
+          📡 Campus Radar & ของหาย
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="toggleDarkMode()" title="สลับโหมดกลางวัน/กลางคืน" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button onclick="openCreateModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-500/20 transition flex items-center gap-1.5">
+          <span>+</span> <span class="hidden sm:inline">สร้างโพสต์ใหม่</span><span class="sm:hidden">โพสต์</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden flex border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+      <button onclick="switchTab('market')" id="m-tab-market" class="flex-1 py-2.5 text-xs font-medium text-center border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">
+        🛍️ UniMarket
+      </button>
+      <button onclick="switchTab('study')" id="m-tab-study" class="flex-1 py-2.5 text-xs font-medium text-center border-b-2 border-transparent text-slate-500">
+        🎓 StudyBuddy
+      </button>
+      <button onclick="switchTab('radar')" id="m-tab-radar" class="flex-1 py-2.5 text-xs font-medium text-center border-b-2 border-transparent text-slate-500">
+        📡 Radar & ของหาย
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white py-6 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          ยืนยันตัวตนด้วยอีเมลนักศึกษา (@university.ac.th)
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold">พื้นที่เชื่อมต่อชีวิตเด็กมหาลัย ครบจบในที่เดียว</h2>
+        <p class="text-indigo-100 text-xs sm:text-sm mt-1">ส่งต่อของมือสอง หารค่ารถกลับหอ หาเพื่อนติวสอบ และเช็กความหนาแน่นจุดต่างๆ ในมอแบบเรียลไทม์</p>
+      </div>
+      <div class="flex gap-3 text-center">
+        <div class="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 border border-white/15">
+          <div class="text-lg font-bold" id="stat-market">0</div>
+          <div class="text-[11px] text-indigo-100">สินค้า & หารค่ารถ</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 border border-white/15">
+          <div class="text-lg font-bold" id="stat-study">0</div>
+          <div class="text-[11px] text-indigo-100">กลุ่มติว & แลกทักษะ</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 border border-white/15">
+          <div class="text-lg font-bold" id="stat-lost">0</div>
+          <div class="text-[11px] text-indigo-100">แจ้งของหาย-เก็บได้</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: UNIMARKET ==================== -->
+    <div id="view-market" class="tab-view space-y-6">
+      <!-- Search & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row gap-3">
+        <div class="flex-1 relative">
+          <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+          <input type="text" id="market-search" oninput="renderMarket()" placeholder="ค้นหาหนังสือเรียน, หอพัก, เครื่องคิดเลข, หารแท็กซี่..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border-none text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <select id="market-category" onchange="renderMarket()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">หมวดหมู่ทั้งหมด</option>
+          <option value="หนังสือ & ชีทเรียน">📚 หนังสือ & ชีทเรียน</option>
+          <option value="อุปกรณ์ไอที & หอพัก">💻 อุปกรณ์ไอที & หอพัก</option>
+          <option value="หารค่ารถ & แชร์ค่าสมาชิก">🚕 หารค่ารถ & แชร์ค่าสมาชิก</option>
+          <option value="เสื้อผ้า & ชุดนักศึกษา">👔 เสื้อผ้า & ชุดนักศึกษา</option>
+        </select>
+        <select id="market-zone" onchange="renderMarket()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">จุดนัดรับทั้งหมด</option>
+          <option value="หอใน / หอพักโซนหน้ามอ">📍 หอใน / หอพักโซนหน้ามอ</option>
+          <option value="หอพักโซนหลังมอ">📍 หอพักโซนหลังมอ</option>
+          <option value="หอสมุดกลาง / อาคารเรียนรวม">📍 หอสมุดกลาง / อาคารเรียนรวม</option>
+          <option value="โรงอาหารกลาง">📍 โรงอาหารกลาง</option>
+        </select>
+      </div>
+
+      <!-- Market Grid -->
+      <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: STUDYBUDDY & SKILL SWAP ==================== -->
+    <div id="view-study" class="tab-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 p-4 rounded-2xl">
+        <div>
+          <h3 class="font-semibold text-indigo-900 dark:text-indigo-200">จับคู่แลกเปลี่ยนทักษะ (Skill Swap) & หาทีมแข่ง Hackathon</h3>
+          <p class="text-xs text-indigo-700 dark:text-indigo-300 mt-0.5">ไม่ต้องเสียเงินจ้างติวเตอร์ แค่นำทักษะที่คุณถนัดมาแลกกับวิชาที่เพื่อนเก่ง!</p>
+        </div>
+        <button onclick="openCreateModal('study')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition self-start sm:self-auto">
+          + โพสต์หาเพื่อนติว/ทีมแข่ง
+        </button>
+      </div>
+
+      <div id="study-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: CAMPUS RADAR & LOST/FOUND ==================== -->
+    <div id="view-radar" class="tab-view hidden space-y-8">
+      <!-- Live Crowd Radar -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+              Campus Crowd Radar (เช็กความหนาแน่นเรียลไทม์)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ช่วยกันกดอัปเดตสถานะความหนาแน่น เพื่อประหยัดเวลาเดินหาที่นั่งของเพื่อนๆ ในมอ</p>
+          </div>
+        </div>
+
+        <div id="radar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Lost & Found Board -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold">🎒 กระดานแจ้งของหาย - เก็บได้ (Lost & Found)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ลืมบัตรนักศึกษา หูฟัง หรือกระเป๋าตังค์ไว้ในมอ แจ้งพิกัดไว้ที่นี่</p>
+          </div>
+          <button onclick="openCreateModal('lost')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium transition">
+            + แจ้งของหาย / เก็บได้
+          </button>
+        </div>
+
+        <div id="lost-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>พัฒนาเพื่อยกระดับชีวิตนักศึกษาในรั้วมหาวิทยาลัย • <strong>UniSphere Campus Project</strong></p>
+    <p class="mt-1">Deploy Ready for GitHub & Vercel • ข้อมูลบันทึกอัตโนมัติบนเบราว์เซอร์ (LocalStorage)</p>
+  </footer>
+
+  <!-- ==================== CREATE POST MODAL ==================== -->
+  <div id="create-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">สร้างโพสต์ใหม่ใน UniSphere</h3>
+        <button onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+
+      <!-- Post Type Selector -->
+      <div class="grid grid-cols-3 gap-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button type="button" onclick="setModalType('market')" id="mtype-market" class="py-2 rounded-lg text-xs font-medium bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          🛍️ ขายของ/หารค่ารถ
+        </button>
+        <button type="button" onclick="setModalType('study')" id="mtype-study" class="py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300">
+          🎓 ติว/แลกทักษะ
+        </button>
+        <button type="button" onclick="setModalType('lost')" id="mtype-lost" class="py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300">
+          🎒 ของหาย/เก็บได้
+        </button>
+      </div>
+
+      <form id="create-form" onsubmit="handleCreateSubmit(event)" class="space-y-4">
+        <input type="hidden" id="post-type" value="market" />
+
+        <!-- Common Fields -->
+        <div>
+          <label class="block text-xs font-medium mb-1">หัวข้อโพสต์ *</label>
+          <input type="text" id="post-title" required placeholder="เช่น ส่งต่อหนังสือ Calculus 1 / หาคนหารแท็กซี่ไปสนามบิน" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Market Specific Fields -->
+        <div id="fields-market" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">ราคา (บาท) *</label>
+              <input type="number" id="post-price" placeholder="เช่น 150 (ใส่ 0 ถ้าแจกฟรี)" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">หมวดหมู่</label>
+              <select id="post-category" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+                <option value="หนังสือ & ชีทเรียน">📚 หนังสือ & ชีทเรียน</option>
+                <option value="อุปกรณ์ไอที & หอพัก">💻 อุปกรณ์ไอที & หอพัก</option>
+                <option value="หารค่ารถ & แชร์ค่าสมาชิก">🚕 หารค่ารถ & แชร์ค่าสมาชิก</option>
+                <option value="เสื้อผ้า & ชุดนักศึกษา">👔 เสื้อผ้า & ชุดนักศึกษา</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">จุดนัดรับในมหาวิทยาลัย</label>
+            <select id="post-zone" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+              <option value="หอใน / หอพักโซนหน้ามอ">📍 หอใน / หอพักโซนหน้ามอ</option>
+              <option value="หอพักโซนหลังมอ">📍 หอพักโซนหลังมอ</option>
+              <option value="หอสมุดกลาง / อาคารเรียนรวม">📍 หอสมุดกลาง / อาคารเรียนรวม</option>
+              <option value="โรงอาหารกลาง">📍 โรงอาหารกลาง</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Study Specific Fields -->
+        <div id="fields-study" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">ทักษะ/วิชาที่คุณพร้อมสอนเพื่อน (Offer)</label>
+            <input type="text" id="post-offer" placeholder="เช่น ตัดต่อวิดีโอ CapCut, พื้นฐาน Python, ออกแบบ Canva" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">ทักษะ/วิชาที่คุณอยากให้เพื่อนช่วยติว (Seek)</label>
+            <input type="text" id="post-seek" placeholder="เช่น ติวสอบ ENG101, บัญชีเบื้องต้น, หาคนทำ UX/UI แข่ง Hackathon" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Lost & Found Specific Fields -->
+        <div id="fields-lost" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">สถานะ</label>
+              <select id="post-lost-status" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+                <option value="lost">🚨 ตามหาของหาย</option>
+                <option value="found">✨ เก็บของได้</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">สถานที่พบ / ทำหาย</label>
+              <input type="text" id="post-location" placeholder="เช่น ตึกวิศวะ ชั้น 3" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Description & Author -->
+        <div>
+          <label class="block text-xs font-medium mb-1">รายละเอียดเพิ่มเติม *</label>
+          <textarea id="post-desc" rows="2" required placeholder="ระบุสภาพสินค้า เวลาเดินทาง หรือรายละเอียดการติดต่อ..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">ชื่อเล่น & คณะ *</label>
+            <input type="text" id="post-author" required placeholder="เช่น มิว (วิศวะ ปี 2)" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">ช่องทางติดต่อ (Line / IG) *</label>
+            <input type="text" id="post-contact" required placeholder="เช่น Line: mew_eng" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-lg shadow-indigo-500/25 transition">
+          เผยแพร่โพสต์ทันที
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL / CONTACT MODAL ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex justify-between items-start mb-3">
+        <span id="detail-badge" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">หมวดหมู่</span>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <h3 id="detail-title" class="text-lg font-bold mb-2">หัวข้อ</h3>
+      <p id="detail-desc" class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">รายละเอียด</p>
+      
+      <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-xl space-y-2 text-xs mb-5 border border-slate-100 dark:border-slate-700">
+        <div class="flex justify-between">
+          <span class="text-slate-500">ผู้โพสต์ (ยืนยันตัวตนแล้ว):</span>
+          <span id="detail-author" class="font-medium text-emerald-600 dark:text-emerald-400">✓ ชื่อ</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">พิกัด / ข้อมูลเพิ่มเติม:</span>
+          <span id="detail-meta" class="font-medium">พิกัด</span>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-700">
+          <span class="text-slate-500">ช่องทางติดต่อ:</span>
+          <span id="detail-contact" class="font-bold text-indigo-600 dark:text-indigo-400 text-sm">Line ID</span>
+        </div>
+      </div>
+
+      <button onclick="copyContact()" id="copy-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+        📋 คัดลอกช่องทางติดต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all">
+    <span>✅</span>
+    <span id="toast-msg">ดำเนินการสำเร็จ</span>
+  </div>
+
+  <script>
+    // ==================== INITIAL MOCK DATA ====================
+    const defaultMarketData = [
+      {
+        id: 1,
+        title: "ส่งต่อหนังสือ Calculus 1 & 2 (ฉบับสรุปเข้มข้น)",
+        price: 180,
+        category: "หนังสือ & ชีทเรียน",
+        zone: "หอสมุดกลาง / อาคารเรียนรวม",
+        desc: "สภาพ 95% ไม่มีรอยขีดเขียน มีเฉลยแบบฝึกหัดท้ายบทครบ เหมาะสำหรับน้องปี 1 เตรียมสอบมิดเทอม",
+        author: "ต้นกล้า (วิทยาฯ ปี 2)",
+        contact: "Line: tonkla_sci",
+        emoji: "📚",
+        time: "15 นาทีที่แล้ว"
+      },
+      {
+        id: 2,
+        title: "หารแท็กซี่ไปสนามบิน / บขส. วันศุกร์นี้ 16:30 น.",
+        price: 85,
+        category: "หารค่ารถ & แชร์ค่าสมาชิก",
+        zone: "หอใน / หอพักโซนหน้ามอ",
+        desc: "ขาดอีก 2 ที่นั่งครับ นัดขึ้นรถหน้าประตู 1 มหาลัย หารค่ามิเตอร์ตามจริง ตกคนละประมาณ 80-90 บาท",
+        author: "แพม (บริหารฯ ปี 3)",
+        contact: "IG: pam.bba",
+        emoji: "🚕",
+        time: "40 นาทีที่แล้ว"
+      },
+      {
+        id: 3,
+        title: "โคมไฟตั้งโต๊ะอ่านหนังสือ LED ถนอมสายตา (ปรับได้ 3 สี)",
+        price: 120,
+        category: "อุปกรณ์ไอที & หอพัก",
+        zone: "หอพักโซนหลังมอ",
+        desc: "ย้ายหอเลยอยากส่งต่อครับ ใช้งานได้ปกติ แบตอึด ชาร์จ USB ได้ แถมสายชาร์จให้ด้วย",
+        author: "เจมส์ (สถาปัตย์ ปี 4)",
+        contact: "Line: james_arch",
+        emoji: "💡",
+        time: "2 ชั่วโมงที่แล้ว"
+      },
+      {
+        id: 4,
+        title: "หาร YouTube Premium Family (ว่าง 2 ที่)",
+        price: 49,
+        category: "หารค่ารถ & แชร์ค่าสมาชิก",
+        zone: "โรงอาหารกลาง",
+        desc: "จ่ายรายเดือนหรือรายเทอมก็ได้ครับ ขอคนอยู่ยาวไม่เทกลางทาง ใช้เมลส่วนตัวเข้ากลุ่มได้เลย",
+        author: "น้ำฝน (มนุษย์ฯ ปี 2)",
+        contact: "Line: namfon_hu",
+        emoji: "🎵",
+        time: "3 ชั่วโมงที่แล้ว"
+      }
+    ];
+
+    const defaultStudyData = [
+      {
+        id: 101,
+        title: "แลกสกิลตัดต่อวิดีโอ & Motion กับ ติวภาษาอังกฤษเตรียมสอบ",
+        offer: "ตัดต่อ Premiere Pro / CapCut / ทำกราฟิก",
+        seek: "ติวแกรมม่า & Speaking วิชา ENG202",
+        desc: "เราทำสื่อให้ชมรมอยู่ สอนตัดต่อให้ได้ตั้งแต่พื้นฐาน อยากได้เพื่อนช่วยติวอิ๊งก่อนสอบปลายภาค นัดติวหอสมุดได้ครับ",
+        author: "บอส (นิเทศฯ ปี 2)",
+        contact: "Line: boss_comm",
+        joined: false
+      },
+      {
+        id: 102,
+        title: "หาทีมแข่ง Hackathon ด้าน Smart City (ขาดสาย Business & Pitching)",
+        offer: "เขียนเว็บ React / Python / AI Prototype",
+        seek: "เพื่อนคณะบริหารหรือเศรษฐศาสตร์ ช่วยวางแผนธุรกิจ",
+        desc: "ตอนนี้ในทีมมี Dev 2 คนแล้ว อยากได้เพื่อนสายธุรกิจมาช่วยคิด Business Model และพรีเซนต์งาน ชิงเงินรางวัลรวม 50,000 บาท",
+        author: "มายด์ (วิศวะคอม ปี 3)",
+        contact: "IG: mind.dev",
+        joined: false
+      }
+    ];
+
+    const defaultRadarData = [
+      { id: 'lib', name: 'หอสมุดกลาง (ชั้น 1-3)', icon: '🏛️', level: 82, status: 'คนค่อนข้างแน่น', tip: 'ชั้น 3 โซนเงียบยังพอมีโต๊ะว่าง 4-5 ที่' },
+      { id: 'canteen', name: 'โรงอาหารกลาง (ตึก A)', icon: '🍜', level: 45, status: 'กำลังสบาย', tip: 'คิวร้านอาหารตามสั่งรอไม่เกิน 5 นาที' },
+      { id: 'cowork', name: 'Co-Working Space ใต้ตึกเรียนรวม', icon: '💻', level: 90, status: 'เต็มเกือบทุกโต๊ะ', tip: 'ปลั๊กไฟโซนริมหน้าต่างเต็มหมดแล้ว' },
+      { id: 'bus', name: 'จุดรอรถรางสวัสดิการ หน้ามอ', icon: '🚌', level: 30, status: 'โล่งมาก', tip: 'รถกำลังจะออกในอีก 3 นาที' }
+    ];
+
+    const defaultLostData = [
+      {
+        id: 201,
+        status: 'found',
+        title: "เก็บพวงกุญแจพร้อมคีย์การ์ดหอพักได้",
+        location: "โต๊ะม้าหินอ่อน หน้าตึกวิทยาศาสตร์",
+        desc: "มีพวงกุญแจรูปน้องแมวสีส้มห้อยอยู่ ฝากไว้ที่ป้อมยามหน้าตึกวิทย์ฯ หรือทักมาขอดูรูปยืนยันได้ครับ",
+        author: "ก้อง (เภสัชฯ ปี 2)",
+        contact: "Line: kong_rx"
+      },
+      {
+        id: 202,
+        status: 'lost',
+        title: "ตามหาเคสหูฟัง AirPods Pro (สีขาว เคสใส)",
+        location: "ห้องบรรยาย 402 อาคารเรียนรวม",
+        desc: "ลืมไว้ช่วงบ่ายโมงหลังเรียนวิชา GenEd เสร็จ ใครเก็บได้รบกวนทักบอกหน่อยนะครับ มีค่าขนมตอบแทนให้ 🙏",
+        author: "แพรว (บัญชี ปี 1)",
+        contact: "IG: praew_acc"
+      }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let marketPosts = JSON.parse(localStorage.getItem('uni_market')) || defaultMarketData;
+    let studyPosts = JSON.parse(localStorage.getItem('uni_study')) || defaultStudyData;
+    let radarLocations = JSON.parse(localStorage.getItem('uni_radar')) || defaultRadarData;
+    let lostPosts = JSON.parse(localStorage.getItem('uni_lost')) || defaultLostData;
+    let currentContactText = "";
+
+    function saveData() {
+      localStorage.setItem('uni_market', JSON.stringify(marketPosts));
+      localStorage.setItem('uni_study', JSON.stringify(studyPosts));
+      localStorage.setItem('uni_radar', JSON.stringify(radarLocations));
+      localStorage.setItem('uni_lost', JSON.stringify(lostPosts));
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-market').innerText = marketPosts.length;
+      document.getElementById('stat-study').innerText = studyPosts.length;
+      document.getElementById('stat-lost').innerText = lostPosts.length;
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderMarket() {
+      const search = document.getElementById('market-search').value.toLowerCase();
+      const cat = document.getElementById('market-category').value;
+      const zone = document.getElementById('market-zone').value;
+      const grid = document.getElementById('market-grid');
+
+      const filtered = marketPosts.filter(item => {
+        const matchSearch = item.title.toLowerCase().includes(search) || item.desc.toLowerCase().includes(search);
+        const matchCat = cat === 'all' || item.category === cat;
+        const matchZone = zone === 'all' || item.zone === zone;
+        return matchSearch && matchCat && matchZone;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">ไม่พบรายการที่ค้นหา ลองเปลี่ยนคำค้นหาหรือสร้างโพสต์ใหม่ได้เลย!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                ${item.category}
+              </span>
+              <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                ${item.price == 0 ? 'แจกฟรี' : '฿' + item.price}
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="text-2xl bg-slate-100 dark:bg-slate-800 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">${item.emoji || '📦'}</span>
+              <h4 class="font-semibold text-base line-clamp-2 leading-snug">${item.title}</h4>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">${item.desc}</p>
+          </div>
+          
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>📍 ${item.zone}</span>
+              <span>🕒 ${item.time || 'เมื่อสักครู่'}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-700 dark:text-slate-300">✓ ${item.author}</span>
+              <button onclick="openDetail('market', ${item.id})" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium hover:opacity-90 transition">
+                ทักแชท / นัดรับ
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStudy() {
+      const grid = document.getElementById('study-grid');
+      grid.innerHTML = studyPosts.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400">✓ ${item.author}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">Skill Swap & Team</span>
+            </div>
+            <h4 class="font-bold text-base mb-3">${item.title}</h4>
+            
+            <div class="space-y-2 mb-3 text-xs">
+              <div class="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                <span class="font-semibold text-emerald-700 dark:text-emerald-400">🎁 สิ่งที่พร้อมสอน/ช่วย:</span> ${item.offer}
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+                <span class="font-semibold text-amber-700 dark:text-amber-400">🎯 สิ่งที่กำลังมองหา:</span> ${item.seek}
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">${item.desc}</p>
+          </div>
+
+          <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="openDetail('study', ${item.id})" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+              ดูช่องทางติดต่อ
+            </button>
+            <button onclick="toggleJoinStudy(${item.id})" class="px-4 py-2 rounded-xl text-xs font-medium border transition ${item.joined ? 'bg-emerald-50 border-emerald-500 text-emerald-600 dark:bg-emerald-950/50' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+              ${item.joined ? '✓ ส่งคำขอแล้ว' : '+ ขอเข้าร่วม'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRadar() {
+      const radarGrid = document.getElementById('radar-grid');
+      radarGrid.innerHTML = radarLocations.map(loc => {
+        let barColor = 'bg-emerald-500';
+        let badgeColor = 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400';
+        if (loc.level >= 75) {
+          barColor = 'bg-rose-500';
+          badgeColor = 'text-rose-600 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-400';
+        } else if (loc.level >= 50) {
+          barColor = 'bg-amber-500';
+          badgeColor = 'text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-400';
+        }
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">${loc.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${badgeColor}">${loc.status} (${loc.level}%)</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">${loc.name}</h4>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden my-2.5">
+              <div class="h-full ${barColor} transition-all duration-500" style="width: ${loc.level}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">💡 ${loc.tip}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+              <span class="text-slate-400">อัปเดตสถานะ:</span>
+              <div class="flex gap-1">
+                <button onclick="voteRadar('${loc.id}', 25, 'โล่งมาก')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900">โล่ง</button>
+                <button onclick="voteRadar('${loc.id}', 55, 'ปานกลาง')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-900">ปานกลาง</button>
+                <button onclick="voteRadar('${loc.id}', 90, 'คนแน่นมาก')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900">แน่น</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const lostGrid = document.getElementById('lost-grid');
+      lostGrid.innerHTML = lostPosts.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${item.status === 'lost' ? 'border-rose-200 dark:border-rose-900/50' : 'border-emerald-200 dark:border-emerald-900/50'} shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${item.status === 'lost' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}">
+                ${item.status === 'lost' ? '🚨 ตามหาของหาย' : '✨ เก็บของได้'}
+              </span>
+              <span class="text-[11px] text-slate-400">📍 ${item.location}</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1.5">${item.title}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${item.desc}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <span class="text-slate-600 dark:text-slate-300 font-medium">${item.author}</span>
+            <button onclick="openDetail('lost', ${item.id})" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+              ติดต่อแจ้งเบาะแส →
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== INTERACTIONS ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      // Desktop Nav Active State
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+      // Mobile Nav Active State
+      ['market', 'study', 'radar'].forEach(t => {
+        const mBtn = document.getElementById(`m-tab-${t}`);
+        if (t === tabName) {
+          mBtn.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+          mBtn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          mBtn.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
+          mBtn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.innerText = '🌙';
+      } else {
+        html.classList.add('dark');
+        icon.innerText = '☀️';
+      }
+    }
+
+    function voteRadar(id, newLevel, newStatus) {
+      const target = radarLocations.find(l => l.id === id);
+      if (target) {
+        target.level = Math.round((target.level + newLevel) / 2);
+        target.status = newStatus;
+        target.tip = 'อัปเดตล่าสุดจากนักศึกษาในพื้นที่เมื่อสักครู่';
+        saveData();
+        renderRadar();
+        showToast(`ขอบคุณที่ช่วยอัปเดตสถานะ "${target.name}"!`);
+      }
+    }
+
+    function toggleJoinStudy(id) {
+      const target = studyPosts.find(s => s.id === id);
+      if (target) {
+        target.joined = !target.joined;
+        saveData();
+        renderStudy();
+        if (target.joined) showToast('ส่งคำขอเข้าร่วมกลุ่มติว/ทีมเรียบร้อยแล้ว!');
+      }
+    }
+
+    // ==================== MODAL HANDLERS ====================
+    function openCreateModal(defaultType = 'market') {
+      document.getElementById('create-modal').classList.remove('hidden');
+      setModalType(defaultType);
+    }
+
+    function closeCreateModal() {
+      document.getElementById('create-modal').classList.add('hidden');
+      document.getElementById('create-form').reset();
+    }
+
+    function setModalType(type) {
+      document.getElementById('post-type').value = type;
+      ['market', 'study', 'lost'].forEach(t => {
+        const btn = document.getElementById(`mtype-${t}`);
+        const fields = document.getElementById(`fields-${t}`);
+        if (t === type) {
+          btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+          fields.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+          fields.classList.add('hidden');
+        }
+      });
+    }
+
+    function handleCreateSubmit(e) {
+      e.preventDefault();
+      const type = document.getElementById('post-type').value;
+      const title = document.getElementById('post-title').value;
+      const desc = document.getElementById('post-desc').value;
+      const author = document.getElementById('post-author').value;
+      const contact = document.getElementById('post-contact').value;
+
+      if (type === 'market') {
+        const price = document.getElementById('post-price').value || 0;
+        const category = document.getElementById('post-category').value;
+        const zone = document.getElementById('post-zone').value;
+        const emojiMap = {
+          "หนังสือ & ชีทเรียน": "📚",
+          "อุปกรณ์ไอที & หอพัก": "💻",
+          "หารค่ารถ & แชร์ค่าสมาชิก": "🚕",
+          "เสื้อผ้า & ชุดนักศึกษา": "👔"
+        };
+        marketPosts.unshift({
+          id: Date.now(),
+          title, price, category, zone, desc, author, contact,
+          emoji: emojiMap[category] || "📦",
+          time: "เมื่อสักครู่"
+        });
+        renderMarket();
+        switchTab('market');
+      } else if (type === 'study') {
+        const offer = document.getElementById('post-offer').value || "พร้อมช่วยแชร์ไอเดียและทำงานกลุ่ม";
+        const seek = document.getElementById('post-seek').value || "เพื่อนร่วมทีมที่สนใจเหมือนกัน";
+        studyPosts.unshift({
+          id: Date.now(),
+          title, offer, seek, desc, author, contact, joined: false
+        });
+        renderStudy();
+        switchTab('study');
